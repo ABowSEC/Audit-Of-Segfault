@@ -3,7 +3,7 @@
 Red-team audit of **Team SegFault's** course portal
 (<https://github.com/robert-csu/SegFault-secure-course-portal>).
 
-clone this repo into the above repo
+clone this repo into same directory next to this above repo folder
 
 ## What's here
 
@@ -12,6 +12,8 @@ clone this repo into the above repo
   hardened cookie), **R5** (old cookie rejected after logout), **R6** (student can't reach
   another student's submission - IDOR/404), **R7** (students get 403 on instructor pages).
   Non-destructive and repeatable.
+  - **Browser evidence:** [`photo_evidence/Task1_Evidence.pdf`](photo_evidence/Task1_Evidence.pdf)
+    (R3 Figs 1-3, R5 Figs 4-6, R6 Figs 7-9, R7 Fig 10).
 - **Task 2 - Architecture breaker** (`tests/test_lockout_dos.py`): the account-lockout DoS
   issue below.
 - **Task 2 - Defense Held & Cookie Audit** (`tests/test_stale_session_on_lock.py`,
