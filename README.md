@@ -23,7 +23,7 @@ clone this repo into same directory next to this above repo folder
 
 ## The issues (Task 2)
 
-# 1: Accesibility Issue
+### 1: Availability Issue
 - SegFault's requirement **R1** locks a username for 15 minutes after 5 failed logins.
   The lock is server-side and fires for *any* client and *any* username - so an
   **unauthenticated attacker** can lock a legitimate user out on demand (including the
@@ -37,7 +37,7 @@ clone this repo into same directory next to this above repo folder
   - ![Manual lockout DoS login error](photo_evidence/Case1_manual_lockout_dos_screenshot.png)
   - ![Automated pytest lockout DoS output](photo_evidence/Case1_test_lockout_dos_screenshot.png)
 
-# 2: Stale Session After Account Deactivation (Defense Held)
+### 2: Stale Session After Account Deactivation (Defense Held)
 - **Hypothesis tested:** SegFault's instructor portal provides `instructor_toggle_student` (`portal/views.py`, lines 149-162) to lock a student account by setting `student.is_active = False` and saving only `["is_active"]`, without explicitly deleting rows from `django_session` or checking `is_active` in `AbsoluteSessionTimeoutMiddleware` (`portal/middleware.py`). We tested whether an already-logged-in student could continue using their active session after being locked by the instructor.
 - **Result — Defense Held:** Using two separate browser sessions (`user1` in a normal window, `admin` in an incognito window), locking `user1` immediately invalidated `user1`'s access: refreshing `/dashboard/` within the 15-minute window redirected `user1` to `/login/`.
 - **Why the defense held:**
@@ -47,7 +47,7 @@ clone this repo into same directory next to this above repo folder
   - `tests/test_stale_session_on_lock.py` verifies this automatically (logs in `user1`, locks `user1` as `admin`, confirms `/dashboard/` redirects `user1` to `/login/`, then unlocks `user1` in cleanup).
   - ![Account lock invalidates active student session](photo_evidence/Case2_Successful_account_Lock_screenshot.png)
 
-# 3: Missing `Secure` Flag on Session and CSRF Cookies
+### 3: Missing `Secure` Flag on Session and CSRF Cookies
 - SegFault's requirement **R3** specifies `SESSION_COOKIE_HTTPONLY = True`, `SESSION_COOKIE_SAMESITE = "Strict"`, and `CSRF_COOKIE_SAMESITE = "Strict"` (`config/settings.py`).
 - **The missed threat:** Neither `SESSION_COOKIE_SECURE` nor `CSRF_COOKIE_SECURE` is configured in `config/settings.py` (both default to `False` in Django, noted in SegFault's `README.md` for local HTTP).
 - Outside of `localhost`, browsers will transmit `sessionid` and `csrftoken` cookies over plaintext HTTP, exposing session identifiers to network sniffing or active man-in-the-middle interception.
