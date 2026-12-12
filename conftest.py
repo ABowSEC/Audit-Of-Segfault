@@ -8,6 +8,7 @@ the csrftoken cookie and the hidden csrfmiddlewaretoken field.
 
 import os
 import re
+import sqlite3
 
 import pytest
 import requests
@@ -93,6 +94,54 @@ def get_or_create_submission(session):
     m = _SUB_URL_RE.search(loc)
     assert m, f"submit did not redirect to a submission detail ({resp.status_code} {loc!r})"
     return int(m.group(1))
+
+
+def create_audit_submission(session, text, grade_value=None):
+    """Create one disposable submission through the student HTTP interface."""
+    assignments = session.get(url("/assignments/"))
+    assignments.raise_for_status()
+    match = _SUBMIT_URL_RE.search(assignments.text)
+    assert match, "no assignment with a Submit link found on /assignments/"
+    path = f"/assignments/{match.group(1)}/submit/"
+    data = {"csrfmiddlewaretoken": get_csrf_token(session, path), "text": text}
+    if grade_value is not None:
+        data["grade"] = str(grade_value)
+    response = session.post(url(path), data=data, allow_redirects=False)
+    location = response.headers.get("Location", "")
+    match = _SUB_URL_RE.search(location)
+    assert response.status_code == 302 and match, (
+        f"submission creation returned {response.status_code} and {location!r}"
+    )
+    return int(match.group(1)), path, response.status_code
+
+
+def persisted_submission(submission_id):
+    """Read persisted submission data from the isolated audit DB, read-only."""
+    data_dir = os.environ.get("DJANGO_DATA_DIR")
+    assert data_dir, "DJANGO_DATA_DIR must point to the isolated audit database"
+    db_path = os.path.join(data_dir, "db.sqlite3")
+    connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    try:
+        row = connection.execute(
+            "SELECT text, grade FROM portal_submission WHERE id = ?",
+            (submission_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+    return None if row is None else {"text": row[0], "grade": row[1]}
+
+
+def delete_audit_submission(session, submission_id):
+    """Clean up one disposable submission through its owner's HTTP interface."""
+    path = f"/submissions/{submission_id}/"
+    token = get_csrf_token(session, path)
+    response = session.post(
+        url(f"/submissions/{submission_id}/delete/"),
+        data={"csrfmiddlewaretoken": token},
+        allow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert persisted_submission(submission_id) is None
 
 
 @pytest.fixture(scope="session", autouse=True)

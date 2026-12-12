@@ -1,0 +1,14 @@
+Disposable database cleanup after full audit suite
+==================================================
+
+- A single `user2` sample submission created by the pre-existing R6 test
+  remained after the suite. Its stored state was `text="audit submission"`,
+  `grade=NULL`.
+- Removed that row through the authenticated owner's normal HTTP delete route.
+- Removed the lockout record created by the suite's documented admin lockout
+  test using Django ORM against the isolated audit database.
+- Final read-only inspection: zero `portal_submission` rows and zero
+  `portal_loginattempt` rows.
+- The audit database is at
+  `.grade-integrity-runtime/data/db.sqlite3`; no database was created or
+  modified in the defending team's repository.

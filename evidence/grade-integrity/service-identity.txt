@@ -1,0 +1,8 @@
+GET http://127.0.0.1:41039/login/
+HTTP status: 200
+Content-Type: text/html; charset=utf-8
+title_Log_In: True
+username_field: True
+password_field: True
+csrf_form_field: True
+Identity check: PASS (SegFault portal login template markers matched)

@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: <AUDIT_ROOT>
+configfile: pytest.ini
+plugins: time-machine-3.6.0
+collected 1 item
+
+tests/test_stale_session_on_lock.py s                                    [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] conftest.py:61: could not log in as admin (locked from a destructive run?). Re-seed the target DB: docker compose down -v && docker compose up --build.
+============================== 1 skipped in 0.21s ==============================

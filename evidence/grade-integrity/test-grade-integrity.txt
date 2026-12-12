@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: <AUDIT_ROOT>
+configfile: pytest.ini
+plugins: time-machine-3.6.0
+collected 3 items
+
+tests/test_grade_integrity.py {"case": "R8-01", "request": {"method": "POST", "path": "/assignments/1/submit/", "status": 302}, "posted_grade": 99, "persisted_state": {"text": "r8 create test", "grade": null}}
+.{"case": "R8-02", "request": {"method": "POST", "path": "/submissions/2/edit/", "status": 302}, "before": {"text": "r8 edit original", "grade": 64}, "posted_grade": 99, "after": {"text": "r8 edit updated", "grade": 64}}
+.{"case": "R8-03", "request": {"method": "POST", "path": "/instructor/submissions/3/grade/", "status": 302}, "persisted_state": {"text": "authorized grading control", "grade": 73}}
+{"case": "R8-03", "request": {"method": "POST", "path": "/instructor/submissions/3/grade/", "status": 302}, "persisted_state": {"text": "authorized grading control", "grade": 88}}
+.
+
+============================== 3 passed in 2.48s ===============================

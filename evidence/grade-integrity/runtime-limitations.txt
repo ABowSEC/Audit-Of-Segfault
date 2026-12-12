@@ -1,0 +1,97 @@
+Native runtime record
+=====================
+
+Target repository commit: 2e6cb0bfdf0f1cb3ed80a1a550e5a06e7934069d
+Audit branch: audit/grade-integrity
+
+Python availability:
+- System Python 3.9.25 and 3.11.13 do not meet the target README's Python
+  3.12+ requirement.
+- University module `python/bundle-3.13` provides Python 3.13.5, but its SQLite
+  is 3.34.1. Django 6.1.3 requires SQLite 3.37 or newer, so migration with
+  that build failed.
+- University module `courses/craig/py313` provides Python 3.13.5 with SQLite
+  3.50.2. This build is compatible and was used for the working virtual
+  environment.
+
+Application and audit dependencies installed in `Audit-Of-Segfault/venv`:
+- Django 6.1.3, gunicorn 27.0.1, argon2-cffi 25.1.0, time-machine 3.6.0,
+  whitenoise 6.12.0
+- requests and pytest from the audit repository requirements
+
+Database and service:
+- SQLite DB: `Audit-Of-Segfault/.grade-integrity-runtime/data/db.sqlite3`
+- `migrate --noinput`, `seed_users`, and `manage.py check` succeeded.
+- Target server runs at `http://127.0.0.1:41039`; login page identity markers
+  matched the SegFault application's rendered login template.
+- Django emits a warning that the target's `staticfiles/` directory does not
+  exist. The portal login, forms, and grade tests operate normally without
+  collecting static assets; no files were written to the target repository.
+
+Verification:
+- Target's existing Django suite: 83 passed.
+- R8 audit file: 3 passed.
+- Graded submission integrity file: 2 passed.
+- Full audit suite: 12 passed, 1 skipped. The existing lockout test locked
+  `admin` in this disposable DB, causing the later stale-session test to skip.
+- Audit requests and grades were scoped to the local service. The new tests
+  cleaned up their submissions; the pre-existing R6 test left one `user2`
+  sample submission, which was removed through the owner's delete route after
+  the suite. The disposable lockout row was reset afterward. No test
+  submissions or lockout rows remain in the audit DB.
+- Target Git worktree remained clean at the recorded commit.
+
+No Docker or Podman setup was attempted during this native execution. The
+virtual environment, isolated database, logs, tests, and evidence are all in
+the audit repository.
+
+Reproduction recipe
+===================
+
+Clone the audit and target repositories side by side. In one shell, set paths
+to those clones and activate the supported university Python module:
+
+    module load courses/craig/py313
+    cd /path/to/Audit-Of-Segfault
+    export AUDIT_ROOT="$PWD"
+    export TARGET_ROOT="$PWD/../SegFault-secure-course-portal"
+    python -m venv "$AUDIT_ROOT/venv"
+    "$AUDIT_ROOT/venv/bin/python" -m pip install \
+        -r "$TARGET_ROOT/requirements.txt" \
+        -r "$AUDIT_ROOT/requirements.txt"
+    mkdir -p "$AUDIT_ROOT/.grade-integrity-runtime/data"
+    export DJANGO_DATA_DIR="$AUDIT_ROOT/.grade-integrity-runtime/data"
+    export PYTHONDONTWRITEBYTECODE=1
+    export BASE_URL=http://127.0.0.1:41039
+
+Initialize the disposable SQLite database from the target repository's
+unchanged source:
+
+    cd "$TARGET_ROOT"
+    "$AUDIT_ROOT/venv/bin/python" manage.py migrate --noinput
+    "$AUDIT_ROOT/venv/bin/python" manage.py seed_users
+    "$AUDIT_ROOT/venv/bin/python" manage.py check
+
+Start the application in a dedicated terminal, from the target directory, with
+the same exported `DJANGO_DATA_DIR` and `PYTHONDONTWRITEBYTECODE`:
+
+    "$AUDIT_ROOT/venv/bin/python" manage.py runserver 127.0.0.1:41039 --noreload
+
+Before testing, verify `GET $BASE_URL/login/` returns 200 and the rendered page
+contains `<title>Log In</title>`, username/password fields, and a CSRF form
+field. In a second terminal, repeat the module load, change to the audit repo,
+and set `AUDIT_ROOT`, `TARGET_ROOT`, `DJANGO_DATA_DIR`,
+`PYTHONDONTWRITEBYTECODE`, and `BASE_URL` as above. Then run:
+
+    cd "$AUDIT_ROOT"
+    "$AUDIT_ROOT/venv/bin/python" -m pytest -s -q tests/test_grade_integrity.py
+    "$AUDIT_ROOT/venv/bin/python" -m pytest -s -q tests/test_graded_submission_integrity.py
+    "$AUDIT_ROOT/venv/bin/python" -m pytest -s -q
+
+The full existing suite intentionally tests account lockout and locks the demo
+admin in the disposable DB; the subsequent stale-session test can therefore
+skip. Run the two focused grade-integrity files before the full suite, or
+recreate only the ignored `.grade-integrity-runtime/data` directory to get a
+fresh disposable database. Do not point `DJANGO_DATA_DIR` at a real or shared
+database. All environment variables used by the audit helpers are
+`DJANGO_DATA_DIR` and `BASE_URL`.

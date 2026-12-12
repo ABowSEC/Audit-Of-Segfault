@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: <AUDIT_ROOT>
+configfile: pytest.ini
+plugins: time-machine-3.6.0
+collected 13 items
+
+tests/test_cookie_secure_flag.py .
+tests/test_grade_integrity.py {"case": "R8-01", "request": {"method": "POST", "path": "/assignments/1/submit/", "status": 302}, "posted_grade": 99, "persisted_state": {"text": "r8 create test", "grade": null}}
+.{"case": "R8-02", "request": {"method": "POST", "path": "/submissions/7/edit/", "status": 302}, "before": {"text": "r8 edit original", "grade": 64}, "posted_grade": 99, "after": {"text": "r8 edit updated", "grade": 64}}
+.{"case": "R8-03", "request": {"method": "POST", "path": "/instructor/submissions/8/grade/", "status": 302}, "persisted_state": {"text": "authorized grading control", "grade": 73}}
+{"case": "R8-03", "request": {"method": "POST", "path": "/instructor/submissions/8/grade/", "status": 302}, "persisted_state": {"text": "authorized grading control", "grade": 88}}
+.
+tests/test_graded_submission_integrity.py {"case": "AB-01", "original_persisted_state": {"text": "AB-01 original graded content", "grade": 81}, "student_edit_status": 302, "instructor_view_contains_modified_text": true, "instructor_view_grade": 81, "after_persisted_state": {"text": "AB-01 modified content", "grade": 81}, "assessment": "grade remains stored with modified submission content"}
+.{"case": "AB-02", "before_persisted_state": {"text": "AB-02 original graded content", "grade": 92}, "delete_status": 302, "after_persisted_state": null, "assessment": "owner deletion removed the submission row and co-located grade"}
+.
+tests/test_lockout_dos.py ..
+tests/test_requirements.py ....
+tests/test_stale_session_on_lock.py s
+
+======================== 12 passed, 1 skipped in 6.67s =========================

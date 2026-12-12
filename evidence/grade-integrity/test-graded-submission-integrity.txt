@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0
+rootdir: <AUDIT_ROOT>
+configfile: pytest.ini
+plugins: time-machine-3.6.0
+collected 2 items
+
+tests/test_graded_submission_integrity.py {"case": "AB-01", "original_persisted_state": {"text": "AB-01 original graded content", "grade": 81}, "student_edit_status": 302, "instructor_view_contains_modified_text": true, "instructor_view_grade": 81, "after_persisted_state": {"text": "AB-01 modified content", "grade": 81}, "assessment": "grade remains stored with modified submission content"}
+.{"case": "AB-02", "before_persisted_state": {"text": "AB-02 original graded content", "grade": 92}, "delete_status": 302, "after_persisted_state": null, "assessment": "owner deletion removed the submission row and co-located grade"}
+.
+
+============================== 2 passed in 1.62s ===============================
